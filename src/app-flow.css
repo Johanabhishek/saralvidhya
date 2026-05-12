@@ -293,8 +293,13 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  transition: all 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   padding: 0;
+}
+
+.persona-icon-btn:hover {
+  transform: scale(1.15) translateY(-5px);
+  z-index: 10;
 }
 
 .persona-icon-btn img {

@@ -32,7 +32,7 @@ const PERSONAS = [
 export default function PersonaSelection() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const treeLogoSrc = `${import.meta.env.BASE_URL}brand-tree-logo.png`;
+  const treeLogoSrc = `${import.meta.env.BASE_URL}brand-logo.png`;
 
   const className = searchParams.get('className') || '';
   const semesterName = searchParams.get('semesterName') || '';
@@ -89,8 +89,6 @@ export default function PersonaSelection() {
               )}
               <span className="sv-bc-sep">/</span>
               <span className="sv-bc-link" onClick={() => navigate('/')}>{subjectName}</span>
-              <span className="sv-bc-sep">/</span>
-              <span className="sv-bc-current">Persona</span>
             </div>
           </div>
           <div className="sv-topbar-right">
@@ -108,11 +106,7 @@ export default function PersonaSelection() {
 
         <div className="sv-content">
           <div className="sv-subjects fade-in">
-            <div className="sv-subjects-header" style={{ marginBottom: '30px' }}>
-              <div>
-                <h2 className="sv-subjects-title">persona</h2>
-              </div>
-            </div>
+
 
             <div className="sv-persona-grid">
               {PERSONAS.map((p, idx) => (

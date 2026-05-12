@@ -29,7 +29,7 @@ const PERSONA_TO_LEVEL: Record<string, DifficultyLevel> = {
 export default function StudyTable() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const treeLogoSrc = `${import.meta.env.BASE_URL}brand-tree-logo.png`;
+  const treeLogoSrc = `${import.meta.env.BASE_URL}brand-logo.png`;
 
   const className = searchParams.get('className') || 'Class';
   const subjectName = searchParams.get('subjectName') || 'Subject';
@@ -80,7 +80,7 @@ export default function StudyTable() {
   const [content, setContent] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   /** Mobile: drawer open/closed. Desktop (study): false = narrow “peek” rail, true = expanded with labels. */
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const railCollapseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearRailCollapseTimer = useCallback(() => {
@@ -309,34 +309,25 @@ export default function StudyTable() {
   };
 
   return (
-    <div className="sv-app st-app">
+    <div className="sv-app st-app" style={{ display: 'flex', flexDirection: 'row', height: '100vh', overflow: 'hidden' }}>
       {/* Mobile overlay */}
       {isSidebarOpen && window.innerWidth <= 992 && (
         <div className="sv-mobile-overlay" onClick={() => setIsSidebarOpen(false)}></div>
       )}
 
-      {/* ── DARK RAIL ── */}
+      {/* ── DARK RAIL (BACK ON LEFT) ── */}
       <nav
-        className={`sv-rail ${!isSidebarOpen ? 'sv-rail--collapsed' : ''}`}
-        onMouseEnter={() => {
-          clearRailCollapseTimer();
-          if (window.innerWidth > 992) {
-            setIsSidebarOpen(true);
-          }
-        }}
-        onMouseLeave={() => {
-          if (window.innerWidth > 992) {
-            clearRailCollapseTimer();
-            railCollapseTimerRef.current = window.setTimeout(() => {
-              setIsSidebarOpen(false);
-              railCollapseTimerRef.current = null;
-            }, 180);
-          }
-        }}
+        className={`sv-rail ${!isSidebarOpen ? 'collapsed' : ''}`}
       >
-        <div className="sv-rail-brand" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
-          <img className="sv-brand-logo-img sv-study-rail-tree-logo" src={treeLogoSrc} alt="Saral Vidhya" />
-        </div>
+        <button 
+          className="sv-rail-toggle" 
+          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+          title={isSidebarOpen ? "Collapse Menu" : "Expand Menu"}
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
 
         <div className="sv-rail-items" style={{ overflowY: 'auto', flex: 1, paddingBottom: '20px' }}>
           {[
@@ -362,24 +353,24 @@ export default function StudyTable() {
             >
               <div 
                 className={`sv-rail-icon ${activeTool === t.id ? 'sv-rail-icon--active' : ''}`} 
-                style={{ fontSize: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                style={{ fontSize: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
                 {t.icon}
               </div>
-              <span className="sv-rail-chip">{t.label}</span>
+              {isSidebarOpen && <span className="sv-rail-chip">{t.label}</span>}
             </div>
           ))}
         </div>
-
       </nav>
 
       {/* ── MAIN ── */}
-      <main className="sv-main book-main">
+      <main className="sv-main book-main" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Frosted topbar */}
         <header className="sv-topbar">
           <div className="sv-topbar-left">
-
-
+            <div className="sv-rail-brand" onClick={() => navigate('/')} style={{ cursor: 'pointer', marginRight: '16px', display: 'flex', alignItems: 'center' }}>
+              <img className="sv-brand-logo-img sv-study-rail-tree-logo" src={treeLogoSrc} alt="Saral Vidhya" />
+            </div>
             <div className="sv-breadcrumb">
               <span className="sv-bc-link" onClick={handleBackToClass}>{className || 'Class'}</span>
               <span className="sv-bc-sep">/</span>
@@ -408,10 +399,10 @@ export default function StudyTable() {
           </div>
         </header>
 
-        <div className="sv-content" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-          {/* ── BODY: left icon rail + full-width content ── */}
+        <div className="sv-content" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+          {/* ── BODY ── */}
           <div className="st-body" style={{ flex: 1, overflowY: 'auto', padding: '16px 20px', display: 'flex', flexDirection: 'column' }}>
-            {/* ── COMPACT TOP BAR: Heading (left) | Personas (center) | Spacer (right) ── */}
+            {/* ── COMPACT TOP BAR ── */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '20px', marginBottom: '12px', flexShrink: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center' }}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -439,15 +430,24 @@ export default function StudyTable() {
                         onClick={() => setPersona(p.key)}
                         aria-label={p.label}
                         data-label={p.label}
-                        style={{ width: '44px', height: '44px' }}
+                        style={{ 
+                          width: '72px', 
+                          height: '72px', 
+                          padding: '4px', 
+                          overflow: 'hidden',
+                          borderRadius: '16px',
+                          border: persona === p.key ? '3px solid #7C3AED' : '2px solid rgba(0, 0, 0, 0.08)',
+                          boxShadow: persona === p.key ? '0 4px 12px rgba(124, 58, 237, 0.2)' : '0 2px 6px rgba(0,0,0,0.05)',
+                          background: '#ffffff',
+                          transition: 'all 0.2s ease'
+                        }}
                       >
-                        <img src={p.imgSrc} alt="" />
+                        <img src={p.imgSrc} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                       </button>
                     ))}
                   </div>
                 )}
               </div>
-
               <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', minWidth: 0 }}>
                 {(activeTool === 'summary' || activeTool === 'detailed') && (
                   <ReadAloudBar

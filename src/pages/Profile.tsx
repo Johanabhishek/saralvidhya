@@ -26,7 +26,7 @@ export default function Profile() {
   const [rank, setRank] = useState(42);
   const [animate, setAnimate] = useState(false);
   const navigate = useNavigate();
-  const treeLogoSrc = `${import.meta.env.BASE_URL}brand-tree-logo.png`;
+  const treeLogoSrc = `${import.meta.env.BASE_URL}brand-logo.png`;
 
   useEffect(() => {
     // Trigger entrance animation
